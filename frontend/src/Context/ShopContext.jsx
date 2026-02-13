@@ -32,8 +32,10 @@ const ShopContextProvider = (props) => {
     
     //to fetch all item from allproduct api we use useEffect() function
 
+    const backendUrl = process.env.REACT_APP_BACKEND_URL || 'http://localhost:4000';
+
     useEffect(()=>{
-        fetch('http://localhost:4000/allproducts')
+        fetch(`${backendUrl}/allproducts`)
         .then((response)=>response.json())
         .catch((error)=>{
             console.error("Error fetching all products:",error);
@@ -41,7 +43,7 @@ const ShopContextProvider = (props) => {
         //.then((data)=>setAll_product(data))
         //check it later why this effect add to cart function
         if(localStorage.getItem('auth-token')){
-            fetch('http://localhost:4000/getcart',{
+            fetch(`${backendUrl}/getcart`,{
                 method:'POST',
                 headers:{
                     Accept:'application/form-data',
@@ -64,8 +66,9 @@ const ShopContextProvider = (props) => {
     const addToCart = (itemId) =>{
         setCartItems((prev)=>({...prev,[itemId]:prev[itemId]+1}))
         // console.log(cartItems);
+        const backendUrl = process.env.REACT_APP_BACKEND_URL || 'http://localhost:4000';
         if(localStorage.getItem('auth-token')){
-            fetch('http://localhost:4000/addtocart',{
+            fetch(`${backendUrl}/addtocart`,{
                 method:'POST',
                 headers:{
                     Accept:'application/form-data',
@@ -86,8 +89,9 @@ const ShopContextProvider = (props) => {
 
     const removeFromCart = (itemId) =>{
         setCartItems((prev)=>({...prev,[itemId]:prev[itemId]-1}))
+        const backendUrl = process.env.REACT_APP_BACKEND_URL || 'http://localhost:4000';
         if(localStorage.getItem('auth-token')){
-            fetch('http://localhost:4000/removefromcart',{
+            fetch(`${backendUrl}/removefromcart`,{
                 method:'POST',
                 headers:{
                     Accept:'application/form-data',

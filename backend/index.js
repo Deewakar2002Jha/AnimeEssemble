@@ -3,7 +3,9 @@
 // first we need to setthe port number on which are website will run
 // by default the port number for runing react appliction is port:3000.
 // setting the port number for appliction
-const port = 4000;
+// Use environment variable for PORT (Render provides this)
+// For local development, default to 4000
+const port = process.env.PORT || 4000;
 
 // we are also adding all are dependence for our appliction
 
@@ -29,15 +31,32 @@ const cors = require("cors");
 const { log } = require("console");
 // The line app.use(express.json()); is a middleware function in a Node.js Express application. It is responsible for parsing incoming request bodies in JSON format.
 app.use(express.json());
-// by using this our react appliction connect to express on 4000 port
-app.use(cors());
+
+// CORS configuration - allow requests from frontend on Render
+// Use ALLOWED_ORIGINS environment variable (comma-separated) or default to localhost
+const allowedOrigins = process.env.ALLOWED_ORIGINS 
+  ? process.env.ALLOWED_ORIGINS.split(',') 
+  : ['http://localhost:3000', 'http://localhost:4000'];
+
+app.use(cors({
+  origin: function(origin, callback){
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if(!origin) return callback(null, true);
+    if(allowedOrigins.indexOf(origin) === -1){
+      const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
+      return callback(new Error(msg), false);
+    }
+    return callback(null, true);
+  }
+}));
 
 // now we are initialisation our database we need to create a mongoDB atless database
 
 //Database Connection with mongoose
 //mongodb+srv://deewakarjha0541:<password>@cluster0.tavhvyc.mongodb.net/
 //password=1450200215 for backup
-mongoose.connect("mongodb+srv://deewakarjha0541:1450200215@cluster0.qrjyuyt.mongodb.net/e-commerce");
+// Use environment variable for MongoDB URI (Render provides this)
+mongoose.connect(process.env.MONGO_URI || "mongodb+srv://deewakarjha0541:1450200215@cluster0.qrjyuyt.mongodb.net/e-commerce");
 
 
 //API creation or endpoint
@@ -51,8 +70,12 @@ app.get("/",(req,res)=>{
 // now creating a api to add product in our database using multer
 // Image Storeage Engine
 
+// Use environment variable for upload path (for Render compatibility)
+// Render uses /app/backend/upload/images
+const uploadPath = process.env.UPLOAD_PATH || path.join(__dirname, 'upload/images');
+
 const storage = multer.diskStorage({
-    destination: '/upload/images',
+    destination: uploadPath,
     filename:(req,file,cb)=>{
         return cb(null,`${file.fieldname}_${Date.now()}${path.extname(file.originalname)}`)
     }
@@ -62,11 +85,13 @@ const storage = multer.diskStorage({
 const upload = multer({storage:storage})
 
 //Creating Upload Endpoint For Images
-app.use('/images',express.static('upload/images'))
+// Use dynamic image URL based on environment
+const imageBaseUrl = process.env.IMAGE_BASE_URL || `http://localhost:${port}`;
+app.use('/images',express.static(uploadPath))
 app.post("/upload",upload.single('product'),(req,res)=>{
     res.json({
         success:1,
-        image_url:`http://localhost:${port}/images/${req.file.filename}`
+        image_url:`${imageBaseUrl}/images/${req.file.filename}`
     });
 });
 

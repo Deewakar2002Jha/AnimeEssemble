@@ -20,13 +20,15 @@ export const LoginSignup = () => {
   
   //now we are connect the api for login and signup from backend to frontend
  
-  const login = async () =>{
-    console.log("Login Function Executed",formData);
-  //   //now we are creating login function
+  const backendUrl = process.env.REACT_APP_BACKEND_URL || 'http://localhost:4000';
+
+  const login = async () => {
+    console.log("Login Function Executed", formData);
+    //   //now we are creating login function
 
     let responseData;
-    await fetch('http://localhost:4000/login',{
-      method:'POST',
+    await fetch(`${backendUrl}/login`, {
+      method: 'POST',
       headers:{
         Accept:'application/json',
         'Content-type':'application/json',
@@ -56,7 +58,7 @@ export const LoginSignup = () => {
   //   //now we are creating signup function
     let responseData;
   //   //now we are using fetch api
-    await fetch('http://localhost:4000/signup',{
+    await fetch(`${backendUrl}/signup`,{
       method:'POST',
       headers:{
         Accept:'application/json',
