@@ -1,0 +1,43 @@
+.descriptionbox{
+    margin: 120px 170px;
+}
+.descriptionbox-navigator{
+    display: flex;
+}
+.descriptionbox-navigator div{
+    display:flex;
+    align-items: center;
+    justify-content: center;
+    font-weight:600;
+    font-size: 16px;
+    width: 171px;
+    height: 70px;
+    border: 1px solid #d0d0d0;
+}
+.descriptionbox-navigator div:nth-child(2){
+    background: #fbfbfb;
+    color: #555;
+}
+/*use inline in case this css is not so i use inline css*/
+/* .descriptionbox-discription{
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    border: 1px solid #d0d0d0;
+    padding:48px;
+    padding-bottom:70px;
+} */
+@media (max-width:1280px) {
+    .descriptionbox{
+        margin: 60px;
+    }   
+}
+@media (max-width:800px) {
+    .descriptionbox{
+        margin: 60px 20px;
+    }
+    /*dont know why this css is not working in react check it later*/
+    .descriptionbox >.description-description{
+        font-size: 14px !important;
+    }
+}
